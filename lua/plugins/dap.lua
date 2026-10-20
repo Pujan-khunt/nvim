@@ -8,10 +8,11 @@ return {
       "jay-babu/mason-nvim-dap.nvim",
       opts = {
         ensure_installed = {
-          "delve",       -- Go debugger
+          "delve",            -- Go debugger
           "go-debug-adapter", -- Go debug adapter
-          "javadbg",     -- Java debug adapter
-          "javatest",    -- Java test adapter
+          "javadbg",          -- Java debug adapter
+          "javatest",         -- Java test adapter
+          "js-debug-adapter"  -- Node.js / JavaScript / TypeScript debugge
         },
       },
     },
@@ -20,7 +21,9 @@ return {
     local dap = require("dap")
     local dapui = require("dapui")
 
+    --------------------------------------------------------------------
     -- Highlight colors and signs
+    --------------------------------------------------------------------
     vim.api.nvim_set_hl(0, "DapBreakpoint", { link = "DiagnosticError" })
     vim.api.nvim_set_hl(0, "DapStopped", { link = "String" })
     vim.fn.sign_define("DapBreakpoint", { text = "●", texthl = "DapBreakpoint", linehl = "", numhl = "" })
@@ -46,7 +49,107 @@ return {
       dapui.close()
     end
 
+    --------------------------------------------------------------------
+    -- Node.js / JavaScript / TypeScript
+    --------------------------------------------------------------------
+    local mason_path = vim.fn.stdpath("data") .. "/mason/packages/js-debug-adapter"
+
+    dap.adapters["pwa-node"] = {
+      type = "server",
+      host = "127.0.0.1",
+      port = "${port}",
+      executable = {
+        command = "node",
+        args = {
+          mason_path .. "/js-debug/src/dapDebugServer.js",
+          "${port}",
+          "127.0.0.1",
+        },
+      },
+    }
+
+    local node_configs = {
+      {
+        type = "pwa-node",
+        request = "attach",
+        name = "Attach to Node (127.0.0.1:9229)",
+        address = "127.0.0.1",
+        port = 9229,
+        cwd = "${workspaceFolder}",
+        sourceMaps = true,
+        continueOnAttach = true,
+        resolveSourceMapLocations = {
+          "${workspaceFolder}/**",
+          "!**/node_modules/**",
+        },
+        skipFiles = {
+          "<node_internals>/**",
+          "node_modules/**",
+        },
+      },
+      {
+        type = "pwa-node",
+        request = "attach",
+        name = "Attach to Node process (pick PID)",
+        processId = require("dap.utils").pick_process,
+        cwd = "${workspaceFolder}",
+        sourceMaps = true,
+        continueOnAttach = true,
+        resolveSourceMapLocations = {
+          "${workspaceFolder}/**",
+          "!**/node_modules/**",
+        },
+        skipFiles = {
+          "<node_internals>/**",
+          "node_modules/**",
+        },
+      },
+      {
+        type = "pwa-node",
+        request = "launch",
+        name = "Launch Iny App (src/index.ts via tsx)",
+        program = "${workspaceFolder}/src/index.ts",
+        runtimeExecutable = "npx",
+        runtimeArgs = { "tsx", "--env-file=.env" },
+        cwd = "${workspaceFolder}",
+        sourceMaps = true,
+        resolveSourceMapLocations = {
+          "${workspaceFolder}/**",
+          "!**/node_modules/**",
+        },
+        skipFiles = {
+          "<node_internals>/**",
+          "node_modules/**",
+        },
+      },
+      {
+        type = "pwa-node",
+        request = "launch",
+        name = "Launch Current File (tsx)",
+        program = "${file}",
+        runtimeExecutable = "npx",
+        runtimeArgs = { "tsx", "--env-file=.env" },
+        cwd = "${workspaceFolder}",
+        sourceMaps = true,
+        resolveSourceMapLocations = {
+          "${workspaceFolder}/**",
+          "!**/node_modules/**",
+        },
+        skipFiles = {
+          "<node_internals>/**",
+          "node_modules/**",
+        },
+      },
+    }
+
+    dap.configurations.javascript = node_configs
+    dap.configurations.typescript = node_configs
+    dap.configurations.javascriptreact = node_configs
+    dap.configurations.typescriptreact = node_configs
+
+    --------------------------------------------------------------------
     -- Global debug keymaps
+    --------------------------------------------------------------------
     local map = vim.keymap.set
     map("n", "<F5>", dap.continue, { desc = "Debug: Start/Continue" })
     map("n", "<F10>", dap.step_over, { desc = "Debug: Step Over" })

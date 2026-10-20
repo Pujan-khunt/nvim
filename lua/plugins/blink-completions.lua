@@ -4,11 +4,11 @@ return {
   "saghen/blink.cmp",
 
   -- https://github.com/rafamadriz/friendly-snippets
-  dependencies = { "rafamadriz/friendly-snippets" },
+  -- dependencies = { "rafamadriz/friendly-snippets" },
 
   version = "1.*",
 
-  
+
 
   ---@module 'blink.cmp'
   ---@type blink.cmp.Config
@@ -89,34 +89,34 @@ return {
           end
         end
 
-        return { "lsp", "path", "buffer", "snippets" }
+        return { "lsp", "path", "buffer" }
       end,
       providers = {
-        snippets = {
-          name = "Snippets",
-          module = "blink.cmp.sources.snippets",
-          transform_items = function(_, items)
-            local col = vim.api.nvim_win_get_cursor(0)[2]
-            local line = vim.api.nvim_get_current_line()
-            local cursor_before_line = line:sub(1, col)
-            -- Match the word characters before the cursor (e.g., "sysout")
-            local keyword = cursor_before_line:match("[%w_\\-]+$")
-
-            if keyword then
-              for _, item in ipairs(items) do
-                -- Apply the range to replace the typed keyword with the snippet body
-                item.textEdit = {
-                  newText = item.insertText or item.label,
-                  range = {
-                    start = { line = vim.fn.line(".") - 1, character = col - #keyword },
-                    ["end"] = { line = vim.fn.line(".") - 1, character = col },
-                  },
-                }
-              end
-            end
-            return items
-          end,
-        },
+        -- snippets = {
+        --   name = "Snippets",
+        --   module = "blink.cmp.sources.snippets",
+        --   transform_items = function(_, items)
+        --     local col = vim.api.nvim_win_get_cursor(0)[2]
+        --     local line = vim.api.nvim_get_current_line()
+        --     local cursor_before_line = line:sub(1, col)
+        --     -- Match the word characters before the cursor (e.g., "sysout")
+        --     local keyword = cursor_before_line:match("[%w_\\-]+$")
+        --
+        --     if keyword then
+        --       for _, item in ipairs(items) do
+        --         -- Apply the range to replace the typed keyword with the snippet body
+        --         item.textEdit = {
+        --           newText = item.insertText or item.label,
+        --           range = {
+        --             start = { line = vim.fn.line(".") - 1, character = col - #keyword },
+        --             ["end"] = { line = vim.fn.line(".") - 1, character = col },
+        --           },
+        --         }
+        --       end
+        --     end
+        --     return items
+        --   end,
+        -- },
       },
     },
 

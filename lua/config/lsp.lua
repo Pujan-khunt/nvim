@@ -18,4 +18,5 @@ vim.diagnostic.config({
 	},
 })
 
-vim.lsp.enable({ "lua_ls" })
+require("config.typescript").setup()
+vim.lsp.enable({ "lua_ls", "ts_ls", "tsc" })

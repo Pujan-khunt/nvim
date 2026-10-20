@@ -35,7 +35,8 @@ return {
     },
 
     automatic_enable = {
-      exclude = { "lua_ls", "jdtls" },
+      -- TypeScript servers are configured and enabled in config.lsp.
+      exclude = { "lua_ls", "jdtls", "ts_ls", "tsc" },
     },
   },
 }

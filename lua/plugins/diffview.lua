@@ -11,6 +11,18 @@ return {
       desc = "Toggle File Explorer in Diffview",
     },
     {
+      "<leader>da",
+      mode = { "n" },
+      function()
+        if require("diffview.lib").get_current_view() then
+          vim.cmd("DiffviewClose")
+        else
+          vim.cmd("DiffviewOpen")
+        end
+      end,
+      desc = "Toggle Diffview for all staged + unstaged changes",
+    },
+    {
       "<leader>dx",
       mode = { "n" },
       "<cmd>DiffviewClose<CR>",
@@ -39,5 +51,12 @@ return {
       desc = "View file history for current file using Diffview"
     }
   },
-  opts = {}
+  opts = {
+    keymaps = {
+      view = {
+        { "n", "<C-n>", function() require("diffview.actions").select_next_entry() end, { desc = "Open the diff for the next file" } },
+        { "n", "<C-p>", function() require("diffview.actions").select_prev_entry() end, { desc = "Open the diff for the previous file" } },
+      },
+    },
+  }
 }
