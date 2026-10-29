@@ -6,6 +6,8 @@ The setup includes project-aware TypeScript 5/6/7 support, dedicated Java integr
 
 **Leader is `Space`.** Start with `Space e` for files, `Space fd` to find a file, `Space lg` to search text, and `Space ?` to inspect buffer-local mappings.
 
+For the reorganized setup, start with the [architecture guide](docs/architecture.md), then use the [plugin-by-plugin review](docs/plugin-review.md) to decide what to improve or eliminate. The [dated version audit](docs/versions.md) records the selected stable releases, required branch exceptions, and independent tool versions.
+
 ## Contents
 
 - [Setup](#setup)
@@ -36,7 +38,7 @@ The configuration is used with **Neovim 0.12.4** and targets **Neovim 0.12+ with
 | `rg` / ripgrep | Telescope live grep |
 | A terminal with true color | Theme and highlighting |
 
-The parser prerequisites come from the [locked Tree-sitter revision](https://github.com/nvim-treesitter/nvim-treesitter/blob/5cb0114e6242625db56dd6440e945ed1ece10bc7/README.md#requirements).
+The parser prerequisites come from the [locked Tree-sitter revision](https://github.com/nvim-treesitter/nvim-treesitter/blob/29212d826054bb2948fa9d3a99eca9bf6a050eb2/README.md#requirements).
 
 Install these according to the workflows you use:
 
@@ -90,29 +92,36 @@ Language servers and debug adapters have their own runtime requirements. Install
 
 ```text
 .
-├── init.lua                     # Startup order and colorscheme
-├── lazy-lock.json                # Locked plugin revisions
+├── init.lua                     # Explicit startup order
+├── lazy-lock.json                # Exact plugin revisions
+├── .stylua.toml                  # Consistent two-space Lua formatting
+├── docs/
+│   ├── architecture.md           # How to read and extend the config
+│   ├── plugin-review.md          # Every plugin: current use, experiments, decisions
+│   └── versions.md               # Dated upstream/version audit
 ├── lua/
-│   ├── config/
-│   │   ├── options.lua           # Editor settings and leader
-│   │   ├── keymaps.lua           # Global mappings
-│   │   ├── autocmds.lua          # Yank highlight, directory creation, LSP mappings
-│   │   ├── lazy.lua              # Plugin bootstrap and discovery
-│   │   ├── lsp.lua               # Diagnostics and explicit server enablement
-│   │   ├── typescript.lua        # Choose native or legacy TypeScript per workspace
-│   │   └── eclipse-formatter.xml # Bundled GoogleStyle profile; not selected by Java
-│   └── plugins/                  # Plugin specifications, options, and plugin mappings
+│   ├── config/                   # Editor defaults and named behavior helpers
+│   │   ├── lsp/                  # Attachment, TypeScript selection, Java setup
+│   │   ├── dap/node.lua          # Node/JS/TS debug profiles
+│   │   └── treesitter.lua        # Parser installation and startup behavior
+│   └── plugins/                  # Installation/options grouped by workflow
+│       ├── completion/           # Blink
+│       ├── debugging/            # DAP, adapters, UI, Go
+│       ├── editor/               # Formatting, syntax, pairs, tags, Flash
+│       ├── git/                  # Signs, repository operations, reviews, Oil colors
+│       ├── languages/            # Server installer, Lua, Java plugins
+│       ├── navigation/           # Files, search, diagnostics/results
+│       ├── ui/                   # Theme, status, prompts, feedback, key hints
+│       ├── terminal.lua
+│       └── markdown.lua
 └── after/
-    ├── lsp/
-    │   ├── lua_ls.lua            # Lua server settings
-    │   └── pylsp.lua             # Optional Python server settings
-    └── ftplugin/
-        └── java.lua              # JDTLS startup, runtime, refactoring, and tests
+    ├── lsp/                      # Lua and optional Python server overrides
+    └── ftplugin/java.lua         # Per-buffer entry point for Java setup
 ```
 
-`init.lua` loads **options → global keymaps → autocommands → plugins → LSP**, then applies Kanagawa. Plugin specifications are discovered from `lua/plugins/`; filetype-specific Java setup runs when a Java buffer opens.
+`init.lua` loads **options → global keymaps → editor autocommands → plugins → LSP**, then applies Kanagawa. Plugin categories are explicitly imported in `config/lazy.lua`. Shared LSP mappings live in `config/lsp/attach.lua`; Java setup runs through its filetype entry point for every Java buffer.
 
-Most plugins without a loading trigger start normally. Others load on commands, keys, filetypes, or events. This is a hand-written configuration with targeted lazy loading.
+Most plugins without a loading trigger start normally. Others load on commands, keys, filetypes, or events. Each specification begins with a short explanation of its purpose; substantial executable behavior has a named helper under `config/`.
 
 ### Editing defaults
 
@@ -140,8 +149,32 @@ Most plugins without a loading trigger start normally. Others load on commands, 
 | Open a shell | `Ctrl-\` |
 | Debug | `Space b` for a breakpoint, then `F5` |
 | Read Markdown | Open the file; use `:MarkdownPreview` for a browser preview |
+| Practice LeetCode | `Space lc` or `:Leet`; dedicated session: `nvim leetcode.nvim` |
 
 File search, text search, and the supplied debug profiles use the working directory or workspace. Starting with `cd /path/to/project && nvim` keeps these workflows predictable, especially for Java.
+
+## LeetCode
+
+Open the LeetCode client with `Space lc` or `:Leet`, including from an existing editing session.
+For a dedicated session, run `nvim leetcode.nvim`. The default language is C++, and the problem
+picker uses Telescope. The existing HTML Tree-sitter parser formats question descriptions.
+
+Sign in on the LeetCode website, then follow the plugin's cookie prompt. Copy the `Cookie`
+request header from your browser's developer tools, not the `Set-Cookie` response header.
+Enter it only in the plugin's prompt; do not put it in this configuration or Git.
+
+| Command | Action |
+| --- | --- |
+| `:Leet list` | Browse available problems |
+| `:Leet daily` | Open the daily problem |
+| `:Leet lang` | Change the solution language |
+| `:Leet run` | Run the solution against example/custom testcases on LeetCode |
+| `:Leet submit` | Submit to LeetCode's judge |
+| `:Leet cookie update` | Replace an expired session cookie |
+| `:Leet exit` | Leave the client and return to editing |
+
+Problem browsing and judging depend on LeetCode access. Login, problem fetching, runs, and
+submissions need to be verified with your own session after installation.
 
 ## Keybindings
 
@@ -219,6 +252,8 @@ Oil treats a directory as an editable buffer: rename a line to rename a file, ad
 
 ### Flash navigation
 
+Flash currently uses its default search and label behavior. The old top-level fuzzy/incremental/rainbow overrides were ineffective and have been removed; the [plugin review](docs/plugin-review.md#flashnvim) explains the correctly nested settings to try deliberately.
+
 | Key | Mode | Action |
 | --- | --- | --- |
 | `s` | N, V, O | Jump with Flash labels |
@@ -229,7 +264,7 @@ Oil treats a directory as an editable buffer: rename a line to rename a file, ad
 
 ### LSP and diagnostics
 
-The following are installed on `LspAttach`. Inlay hints are enabled when a client attaches; available hints and code actions depend on the server.
+The following are installed on `LspAttach` by `config/lsp/attach.lua`. Inlay hints are enabled when a client attaches; available hints and code actions depend on the server.
 
 | Key | Mode | Action |
 | --- | --- | --- |
@@ -307,7 +342,7 @@ Automatic enablement excludes `lua_ls`, `jdtls`, `ts_ls`, and `tsc`, because thi
 
 ### TypeScript 5, 6, and 7
 
-[`lua/config/typescript.lua`](lua/config/typescript.lua) chooses a server for each workspace:
+[`lua/config/lsp/typescript.lua`](lua/config/lsp/typescript.lua) chooses a server for each workspace:
 
 ```mermaid
 flowchart TD
@@ -337,7 +372,7 @@ PyLSP is **not** in `ensure_installed` and is not explicitly enabled. To use the
 
 ### Java
 
-[`after/ftplugin/java.lua`](after/ftplugin/java.lua) starts or attaches JDTLS through `nvim-jdtls`. This owns Java startup, so Mason's generic JDTLS auto-start is excluded. The upstream [JDTLS integration guide](https://github.com/mfussenegger/nvim-jdtls/blob/6e9d953f0b82bccdb834cfde0e893f3119c22592/README.md#configuration) explains the separate runtime and project-workspace requirements.
+[`after/ftplugin/java.lua`](after/ftplugin/java.lua) calls [`config/lsp/java.lua`](lua/config/lsp/java.lua) to start or attach JDTLS through `nvim-jdtls`. This owns Java startup, so Mason's generic JDTLS auto-start is excluded. The upstream [JDTLS integration guide](https://github.com/mfussenegger/nvim-jdtls/blob/6e9d953f0b82bccdb834cfde0e893f3119c22592/README.md#configuration) explains the separate runtime and project-workspace requirements.
 
 The current setup is Linux-specific:
 
@@ -353,9 +388,9 @@ The current setup is Linux-specific:
 
 Open Java projects from their root directory. The workspace-cache name is derived from the **current working directory's basename**, not a hash of the resolved project root; different projects with the same basename can share that cache path.
 
-The external `java-tabs.xml` file is not supplied by this repository. The bundled `lua/config/eclipse-formatter.xml` defines **`GoogleStyle`**, and is **not selected** by the current Java setup. To use it, change both the formatter URL and profile name in the Java filetype configuration.
+The external `java-tabs.xml` file is not supplied by this repository. The bundled `lua/config/eclipse-formatter.xml` defines **`GoogleStyle`**, and is **not selected** by the current Java setup. To use it, change both the formatter URL and profile name in the Java setup helper.
 
-Java settings request source downloads, signature help, generated comments, code lenses, and import organization on save. Wildcard-import thresholds are set to 9999. The configuration also loads Mason's Java debug and test bundles and enables automatic hot-code replacement through DAP.
+Java settings request source downloads, signature help, generated comments, code lenses, and import organization on save. Wildcard-import thresholds are set to 9999. The Java helper also loads Mason's Java debug and test bundles and enables automatic hot-code replacement through DAP.
 
 | Java key | Mode | Action |
 | --- | --- | --- |
@@ -381,9 +416,9 @@ Java debugging and test discovery require the bundles to load successfully; inst
 | `Ctrl-p` | I | Show or hide signature help |
 | `Ctrl-u` / `Ctrl-d` | I | Scroll completion documentation up / down |
 
-The keymap preset is **`none`**. The default Blink shortcut list mentioned in comments is not the active preset; the table above reflects the configured mappings.
+The keymap preset is **`none`**. The table above reflects the explicitly configured mappings.
 
-Blink options are defined in **both** `blink-completions.lua` and `lazydev.lua`. Their effective merged source list is `lazydev`, `lsp`, `path`, `snippets`, and `buffer`; LazyDev has a score offset of 100. The later LazyDev specification replaces the earlier source-selection function, so the earlier “buffer-only completion in comments” logic is not active. The `friendly-snippets` dependency is commented out; no external snippet collection is declared.
+Blink options now have a single owner: [`completion/blink.lua`](lua/plugins/completion/blink.lua). Its explicit sources are `lazydev`, `lsp`, `path`, `snippets`, and `buffer`, preserving the previous effective merged configuration. LazyDev has a score offset of 100. No external snippet collection is declared; the snippets source uses Neovim's built-in snippet support. The old, overridden comment-only source function and inactive commented implementation have been removed.
 
 [Ultimate Autopair](https://github.com/altermo/ultimate-autopair.nvim) handles paired characters and declares `Ctrl-l` / `Ctrl-h` for forward / reverse fast-warp in Insert and command-line modes. Those Insert keys overlap Blink's mappings. Its `enabled` predicate checks the current buffer name during plugin-spec resolution; this is not a per-buffer Oil exclusion.
 
@@ -424,7 +459,7 @@ This parser list is independent of the LSP list: a parser provides syntax featur
 
 ## Debugging
 
-[nvim-dap](https://github.com/mfussenegger/nvim-dap) is paired with [DAP UI](https://github.com/rcarriga/nvim-dap-ui). The UI opens before launching or attaching and closes when the session exits or terminates. Breakpoint, conditional-breakpoint, and stopped-line signs are customized.
+[nvim-dap](https://github.com/mfussenegger/nvim-dap) is paired with [DAP UI](https://github.com/rcarriga/nvim-dap-ui). The UI opens before launching or attaching and closes when the session exits or terminates. Breakpoint, conditional-breakpoint, and stopped-line signs are customized. DAP follows a locked `master` revision because release 0.10.0 fails to reuse integrated terminals on this Neovim version; see the [compatibility follow-up](docs/versions.md#2026-10-29-c-debugging-follow-up).
 
 | Key | Mode | Action |
 | --- | --- | --- |
@@ -440,17 +475,50 @@ There is no custom stop-session shortcut. Use `:DapTerminate` or `:lua require("
 
 ### Adapter installation
 
-The Mason DAP specification requests `delve`, `go-debug-adapter`, `javadbg`, `javatest`, and `js-debug-adapter`. Those entries mix adapter identifiers and Mason package names.
+The Mason DAP bridge now uses its adapter identifiers consistently:
 
-In the locked `mason-nvim-dap` mapping, `delve`, `javadbg`, and `javatest` are recognized; `go-debug-adapter` and `js-debug-adapter` are not recognized adapter identifiers. The JavaScript identifier in that integration is `js`. As a result, the current automatic-install list does **not** guarantee a fresh installation of the JavaScript adapter.
+| Bridge identifier | Mason package |
+| --- | --- |
+| `codelldb` | `codelldb` |
+| `delve` | `delve` |
+| `javadbg` | `java-debug-adapter` |
+| `javatest` | `java-test` |
+| `js` | `js-debug-adapter` |
 
-Check or install the actual packages through Mason:
+The prior mixed package/identifier list has been corrected, and the bridge explicitly depends on Mason. Check or install the actual packages through Mason:
 
 ```vim
-:MasonInstall delve js-debug-adapter java-debug-adapter java-test
+:MasonInstall codelldb delve js-debug-adapter java-debug-adapter java-test
 ```
 
-This README documents that existing mismatch; the runtime configuration has not been changed as part of writing it.
+Adapter installation and language-specific configuration are separate: C++ profiles live in [`config/dap/cpp.lua`](lua/config/dap/cpp.lua), Node profiles in [`config/dap/node.lua`](lua/config/dap/node.lua), while JDTLS registers Java integration when it attaches.
+
+### Single-file C++ / DSA
+
+Open a `.cpp` file containing `main()`, set a breakpoint with `Space b`, and press `F5`.
+The debugger saves the current buffer and builds that file with
+`g++ -std=c++17 -g -O0 -fno-omit-frame-pointer -Wall -Wextra`. Compilation runs asynchronously;
+failures open quickfix and cancel the launch. No build system or `launch.json` is needed.
+Each source path gets its own binary under Neovim's cache directory (`cpp-debug/`), so files
+with the same name in different directories do not share a binary. Debugging uses the source
+file's directory as its working directory, even after cphelper changes the editor's directory.
+
+Use `F10` to step over, `F11` to step into, `F12` to step out, and `F5` to continue.
+Inspect local variables and watches in DAP UI. Use `:DapTerminate` to stop a session.
+
+For `cin` input, move to the program's terminal split and press `i` to type or paste input.
+Use `Ctrl-\\ Ctrl-n` to return to Normal mode. The debug REPL is for debugger commands,
+not program input. Alternatively, supply a testcase file:
+
+```vim
+:CppDebug input.txt
+:CppDebug testcases/input1
+```
+
+Relative input paths are resolved from the C++ source directory; stdout/stderr remain in
+the terminal. `:CppDebug` without an argument behaves like starting with `F5`.
+The system needs `g++`; Mason installs CodeLLDB. A bare LeetCode `class Solution` snippet
+also needs a local `main()` harness before it can be compiled as a standalone program.
 
 ### Node.js, JavaScript, and TypeScript
 
@@ -535,7 +603,7 @@ Snacks is configured for pickers and input prompts; other Snacks features such a
 | `:verbose imap <C-l>` | Inspect overlapping Insert-mode handlers |
 | `:KanagawaCompile` | Rebuild the compiled theme after changing its settings |
 
-Lazy checks for updates and configuration changes without notifications. The lockfile records plugin revisions; it does not pin Mason tool versions, project dependencies, or parser binaries. Review changes to it when updating plugins.
+Lazy checks for updates and configuration changes without notifications. Stable plugin releases are preferred through `defaults.version = "*"`; required Tree-sitter and JDTLS API exceptions are documented in their specs. See the [version audit](docs/versions.md). The lockfile records plugin revisions; it does not pin Mason tool versions, project dependencies, or parser binaries. Review changes to it when updating plugins.
 
 ### Common symptoms
 
@@ -548,7 +616,7 @@ Lazy checks for updates and configuration changes without notifications. The loc
 | Java does not start | Check the hard-coded JVM path, `config_linux`, launcher JAR, project root, and Mason installation |
 | Java formatting does not match the bundled XML | The active profile is the external `TabsProfile`, not the bundled `GoogleStyle` |
 | Java tests or debugging are missing | Verify Java debug/test packages and the JAR bundle values passed to JDTLS |
-| Debugger cannot find `dapDebugServer.js` | Install `js-debug-adapter` through Mason; inspect the adapter-install naming mismatch above |
+| Debugger cannot find `dapDebugServer.js` | Install `js-debug-adapter` through Mason and inspect the Node adapter path |
 | A TypeScript launch profile fails | Check project-local `tsx`, the `.env` file, and whether the selected entry point exists |
 | Live grep fails | Check that `rg` is executable and that the working directory is correct |
 | A file is missing from search | Check Telescope's ignore patterns and the backend's ignore rules |
@@ -565,16 +633,16 @@ Lazy checks for updates and configuration changes without notifications. The loc
 | --- | --- |
 | Leader, indentation, search, undo, and window behavior | [`lua/config/options.lua`](lua/config/options.lua) |
 | Global mappings | [`lua/config/keymaps.lua`](lua/config/keymaps.lua) |
-| LSP mappings and attachment behavior | [`lua/config/autocmds.lua`](lua/config/autocmds.lua) |
+| LSP mappings and attachment behavior | [`lua/config/lsp/attach.lua`](lua/config/lsp/attach.lua) |
 | Diagnostic appearance and explicitly enabled servers | [`lua/config/lsp.lua`](lua/config/lsp.lua) |
-| Automatically installed language servers | [`lua/plugins/lsp-config.lua`](lua/plugins/lsp-config.lua) |
-| TypeScript selection policy | [`lua/config/typescript.lua`](lua/config/typescript.lua) |
-| Java runtime, bundles, formatting, and refactoring | [`after/ftplugin/java.lua`](after/ftplugin/java.lua) |
-| Completion mappings and sources | [`lua/plugins/blink-completions.lua`](lua/plugins/blink-completions.lua) and [`lua/plugins/lazydev.lua`](lua/plugins/lazydev.lua) |
-| External formatters and save behavior | [`lua/plugins/conform-format.lua`](lua/plugins/conform-format.lua) |
-| Debug launch profiles and keys | [`lua/plugins/dap.lua`](lua/plugins/dap.lua) |
-| Parser installation and startup | [`lua/plugins/nvim-treesitter.lua`](lua/plugins/nvim-treesitter.lua) |
-| Theme and transparency | [`lua/plugins/kanagawa.lua`](lua/plugins/kanagawa.lua) |
+| Automatically installed language servers | [`lua/plugins/languages/servers.lua`](lua/plugins/languages/servers.lua) |
+| TypeScript selection policy | [`lua/config/lsp/typescript.lua`](lua/config/lsp/typescript.lua) |
+| Java runtime, bundles, formatting, and refactoring | [`lua/config/lsp/java.lua`](lua/config/lsp/java.lua) |
+| Completion mappings and sources | [`lua/plugins/completion/blink.lua`](lua/plugins/completion/blink.lua) |
+| External formatters and save behavior | [`lua/plugins/editor/formatting.lua`](lua/plugins/editor/formatting.lua) |
+| Debug launch profiles and keys | [`lua/config/dap/node.lua`](lua/config/dap/node.lua) and [`lua/plugins/debugging/dap.lua`](lua/plugins/debugging/dap.lua) |
+| Parser installation and startup | [`lua/config/treesitter.lua`](lua/config/treesitter.lua) |
+| Theme and transparency | [`lua/plugins/ui/theme.lua`](lua/plugins/ui/theme.lua) |
 
 ## Configuration details to know
 
@@ -589,15 +657,15 @@ The key tables describe the declared configuration. Plugin loading and buffer-lo
 | Insert `Ctrl-h` / `Ctrl-l` | Blink snippet/accept handlers and Autopair fast-warp | Behavior depends on the active plugin handlers; inspect Insert mappings when customizing either plugin |
 | Normal `=` | Standard indentation operator and Gitsigns inline preview | This configuration assigns the key to hunk preview |
 
-Some descriptions in the source are stale: the `]h` / `[h` Gitsigns descriptions are reversed, and `Space fo` searches installed plugins despite its generic file-search description. This README follows the callbacks.
+The previously reversed Gitsigns hunk descriptions and the generic description for `Space fo` have been corrected. The existing shortcut callbacks remain unchanged.
 
 ### Other implementation details
 
 - Telescope's FZF native dependency is declared and built, but the configuration does not explicitly call `load_extension("fzf")`; do not infer that the native sorter is active merely because the dependency is installed.
 - Java's test-JAR glob currently returns a string containing multiple matches rather than a flat Lua list of JAR paths. If test bundles fail to load, inspect `init_options.bundles` and flatten those paths when updating the Java configuration.
 - Tree-sitter defers parser startup through scheduled callbacks, but starting a parser still happens on Neovim's main event loop. The configuration also marks failed languages for the session, which is why restarting can matter after parser installation.
-- The included formatter XML, optional PyLSP override, and commented-out snippet dependency are configuration assets; their presence does not mean each is active.
+- The bundled formatter XML and optional PyLSP override are available assets, not evidence that those integrations are active. Snippet expansion is supported, but no external snippet collection is installed.
 
-This README describes the checked-in configuration files and their current local changes. It does not claim that every language server, Java bundle, or debug profile has been validated on every project or platform.
+This README describes the configuration in this checkout. It does not claim that every language server, Java bundle, or debug profile has been validated on every project or platform.
 
 For choosing icon glyphs: [Nerd Font cheat sheet](https://www.nerdfonts.com/cheat-sheet).

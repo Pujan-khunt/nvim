@@ -1,3 +1,5 @@
+-- Global editor shortcuts only. Plugin actions stay next to their specifications;
+-- LSP buffer-local actions live in config/lsp/attach.lua.
 local map = vim.keymap.set
 
 -- Quit everything forcefully.
@@ -38,8 +40,8 @@ map({ "n", "x" }, "<leader>p", '"+p', { desc = "Paste from clipboard" })
 -- Remap redo to Shift + U
 map("n", "<S-u>", "<C-r>", { desc = "Redo" })
 
-map("n", "m", "s", { desc = "Alt for delete and goto insert" })
-map("n", "'", "/", { desc = "Alt for forward search" })
+map("n", "m", "s", { desc = "Substitute character and enter Insert mode" })
+map("n", "'", "/", { desc = "Start forward search" })
 
 -- Scroll using vim motions while keeping things centered.
 map({ "n", "t", "v" }, "<C-j>", "<C-d>zz", { desc = "Scroll Down (centered)" })
@@ -48,7 +50,8 @@ map({ "n", "t", "v" }, "<C-k>", "<C-u>zz", { desc = "Scroll Up (centered)" })
 -- Easier lsp debugging
 map("n", "<leader>dl", "<cmd>checkhealth vim.lsp<CR>", { desc = "Check vim.lsp health" })
 
--- Navigate to the left window easily
+-- Diffview also declares normal Ctrl-l. Keep that existing overlap visible until
+-- the keybinding review; terminal Ctrl-l still navigates to the right window.
 map({ "n", "t" }, "<C-h>", "<cmd>wincmd h<CR>", { desc = "Navigate to left window" })
 map({ "n", "t" }, "<C-l>", "<cmd>wincmd l<CR>", { desc = "Navigate to right window" })
 
@@ -62,8 +65,9 @@ map("n", "<C-y>", function()
     vim.g.quickfix_enabled = 1
     vim.cmd("copen")
   end
-end)
+end, { desc = "Toggle quickfix window" })
 
+-- Trouble also owns normal leader-cl; Visual mode retains this code-lens action.
 map({ "n", "v" }, "<leader>cl", vim.lsp.codelens.run, { desc = "Open codelens" })
 
 map({ "n", "v" }, "[t", "<cmd>tabprev<CR>", { desc = "Open Previous Tab" })

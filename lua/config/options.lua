@@ -1,77 +1,41 @@
--- Leader key
+-- Global editor defaults. Set the leader before loading any plugin key handlers.
 vim.g.mapleader = " "
 
 local opt = vim.opt
 
--- Confirm to save changes before exiting modified buffer
-opt.confirm = true
-
--- Enable highlighting of the current line
--- opt.cursorline = true
-
--- Use spaces instead of tabs
+-- Editing: spaces everywhere; Java's ftplugin overrides the width to four.
 opt.expandtab = true
-
--- Ignore case (required for `smartcase` to work)
-opt.ignorecase = true
-
--- preview incremental substitute
-opt.inccommand = "nosplit"
-
--- Maintain a stack when navigating inside another window
-opt.jumpoptions = "stack,view"
-
--- Wrap lines at convenient points, only works if wrap = true
-opt.linebreak = true
-
--- Print line number
-opt.number = true
-
--- Relative line numbers
-opt.relativenumber = true
-
--- Always show the signcolumn, otherwise it would shift the text each time
-opt.signcolumn = "yes:2"
-
--- Do't ignore case with capitals
-opt.smartcase = true
-
--- Insert indents automatically
--- opt.smartindent = true
-
--- Put new windows below current
-opt.splitbelow = true
-
-opt.splitkeep = "screen"
-
--- Put new windows right of current
-opt.splitright = true
-
--- Number of spaces tabs count for
 opt.tabstop = 2
 opt.softtabstop = 2
 opt.shiftwidth = 2
+opt.confirm = true
 
--- True color support
-opt.termguicolors = true
+-- Search: uppercase characters make an otherwise case-insensitive search exact.
+opt.ignorecase = true
+opt.smartcase = true
+opt.hlsearch = true
+opt.inccommand = "nosplit"
 
--- Disable swapfiles and all the headaches that it causes
-opt.swapfile = false
-
--- Avoid getting slammed with infinite folds at start
+-- Navigation and layout. Preserve the screen position when opening splits.
+opt.jumpoptions = "stack,view"
+opt.splitbelow = true
+opt.splitright = true
+opt.splitkeep = "screen"
+opt.linebreak = true
 opt.foldlevel = 99
 opt.foldlevelstart = 99
 
--- Dsiable persistent highlights after search
-opt.hlsearch = true
-
--- Apply border on all floating windows
+-- Presentation. Two sign columns prevent diagnostics and Git signs shifting text.
+-- opt.number = true
+-- opt.relativenumber = true
+opt.signcolumn = "yes:2"
+opt.termguicolors = true
 opt.winborder = "rounded"
 
--- Setting undodir and undofile for persistent undo features
-local undodir = vim.fn.stdpath("data") .. "/undo"
-if vim.fn.isdirectory(undodir) == 0 then
-	vim.fn.mkdir(undodir, "p")
-end
+-- Keep undo history across sessions while avoiding swap files. stdpath respects
+-- XDG directories and NVIM_APPNAME, unlike a hard-coded ~/.local/share/nvim path.
+local undodir = vim.fs.joinpath(vim.fn.stdpath("data"), "undo")
+vim.fn.mkdir(undodir, "p")
 opt.undodir = undodir
 opt.undofile = true
+opt.swapfile = false
