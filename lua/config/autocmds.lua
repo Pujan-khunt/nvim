@@ -22,3 +22,14 @@ vim.api.nvim_create_autocmd({ "BufWritePre" }, {
     vim.fn.mkdir(vim.fn.fnamemodify(file, ":p:h"), "p")
   end,
 })
+
+-- Reload buffers changed outside Neovim, then refresh Markdown preview
+vim.api.nvim_create_autocmd("FileChangedShellPost", {
+  pattern = "*",
+  callback = function(args)
+    -- Only refresh Markdown buffers
+    if vim.bo[args.buf].filetype == "markdown" then
+      vim.cmd("MarkdownPreviewRefresh")
+    end
+  end,
+})
