@@ -47,6 +47,13 @@ function M.setup()
       map("n", "<leader>rn", vim.lsp.buf.rename, "LSP: Rename")
       map({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, "LSP: Code Action")
 
+      map("n", "<leader>ld", function()
+        local clients = vim.lsp.get_active_clients({ bufnr = 0 })
+        if #clients > 0 then
+          vim.lsp.buf_detach_client(0, clients[1].id)
+        end
+      end, "LSP: Disable LSP for buffer")
+
       -- Keybind to toggle them
       vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
       map("n", "<leader>th", function()
