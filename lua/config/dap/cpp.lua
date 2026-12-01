@@ -13,6 +13,8 @@ function M.setup(dap)
       name = "C++: Debug current file",
       type = "codelldb",
       request = "launch",
+      -- CodeLLDB's default "simple" evaluator cannot dereference STL iterators.
+      expressions = "native",
     }, {
       -- DAP calls this inside its launch coroutine, before opening the debug UI.
       __call = function(base)

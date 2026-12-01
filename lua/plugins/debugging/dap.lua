@@ -6,6 +6,69 @@ return {
   -- branch fixes this by using native terminal jobs; lock the tested revision.
   branch = "master",
   version = false,
+  cmd = {
+    "DapContinue",
+    "DapToggleBreakpoint",
+    "DapStepOver",
+    "DapStepInto",
+    "DapStepOut",
+    "DapTerminate",
+  },
+  keys = {
+    {
+      "<F5>",
+      function()
+        require("dap").continue()
+      end,
+      desc = "Debug: Start/Continue",
+    },
+    {
+      "<F10>",
+      function()
+        require("dap").step_over()
+      end,
+      desc = "Debug: Step Over",
+    },
+    {
+      "<F11>",
+      function()
+        require("dap").step_into()
+      end,
+      desc = "Debug: Step Into",
+    },
+    {
+      "<F12>",
+      function()
+        require("dap").step_out()
+      end,
+      desc = "Debug: Step Out",
+    },
+    {
+      "<leader>b",
+      function()
+        require("dap").toggle_breakpoint()
+      end,
+      desc = "Debug: Toggle Breakpoint",
+    },
+    {
+      "<leader>duc",
+      function()
+        local dap = require("dap")
+        if dap.session() then
+          dap.terminate()
+        end
+        require("dapui").close()
+      end,
+      desc = "Stop debugging and close UI",
+    },
+    {
+      "<leader>B",
+      function()
+        require("dap").set_breakpoint(vim.fn.input("Breakpoint condition: "))
+      end,
+      desc = "Debug: Conditional Breakpoint",
+    },
+  },
   dependencies = {
     "rcarriga/nvim-dap-ui",
     "nvim-neotest/nvim-nio", -- dependency for nvim-dap-ui
@@ -68,19 +131,5 @@ return {
     --------------------------------------------------------------------
     require("config.dap.node").setup(dap)
     require("config.dap.cpp").setup(dap)
-
-    --------------------------------------------------------------------
-    -- Global debug keymaps
-    --------------------------------------------------------------------
-    local map = vim.keymap.set
-    map("n", "<F5>", dap.continue, { desc = "Debug: Start/Continue" })
-    map("n", "<F10>", dap.step_over, { desc = "Debug: Step Over" })
-    map("n", "<F11>", dap.step_into, { desc = "Debug: Step Into" })
-    map("n", "<F12>", dap.step_out, { desc = "Debug: Step Out" })
-    map("n", "<leader>b", dap.toggle_breakpoint, { desc = "Debug: Toggle Breakpoint" })
-    map("n", "<leader>duc", dapui.close, { desc = "Close Debug UI" })
-    map("n", "<leader>B", function()
-      dap.set_breakpoint(vim.fn.input("Breakpoint condition: "))
-    end, { desc = "Debug: Conditional Breakpoint" })
   end,
 }
