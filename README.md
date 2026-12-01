@@ -116,7 +116,7 @@ Language servers and debug adapters have their own runtime requirements. Install
 │       └── markdown.lua
 └── after/
     ├── lsp/                      # Lua and optional Python server overrides
-    └── ftplugin/java.lua         # Per-buffer entry point for Java setup
+    └── ftplugin/                 # Per-buffer entries: C/C++ indentation, Java setup
 ```
 
 `init.lua` loads **options → global keymaps → editor autocommands → plugins → LSP**, then applies Kanagawa. Plugin categories are explicitly imported in `config/lazy.lua`. Shared LSP mappings live in `config/lsp/attach.lua`; Java setup runs through its filetype entry point for every Java buffer.
@@ -125,7 +125,7 @@ Most plugins without a loading trigger start normally. Others load on commands, 
 
 ### Editing defaults
 
-- Two-space indentation with spaces; Java buffers use four spaces.
+- Two-space indentation with spaces; Java, C, and C++ buffers use four spaces.
 - Absolute and relative line numbers, with a two-column sign gutter.
 - Case-insensitive search until the pattern contains a capital letter.
 - Live substitution preview in the current window.
@@ -469,9 +469,9 @@ This parser list is independent of the LSP list: a parser provides syntax featur
 | `F12` | N | Step out |
 | `Space b` | N | Toggle a breakpoint |
 | `Space B` | N | Set a conditional breakpoint |
-| `Space duc` | N | Close the debug UI; this does not terminate the session |
+| `Space duc` | N | Stop the debug session and close the UI |
 
-There is no custom stop-session shortcut. Use `:DapTerminate` or `:lua require("dap").terminate()` when you need to stop the debugger.
+`:DapTerminate` and `:lua require("dap").terminate()` remain available for scripted use.
 
 ### Adapter installation
 
@@ -504,7 +504,7 @@ with the same name in different directories do not share a binary. Debugging use
 file's directory as its working directory, even after cphelper changes the editor's directory.
 
 Use `F10` to step over, `F11` to step into, `F12` to step out, and `F5` to continue.
-Inspect local variables and watches in DAP UI. Use `:DapTerminate` to stop a session.
+Inspect local variables and watches in DAP UI. The C++ profile uses CodeLLDB's native expression evaluator, so watches such as `*it` work on STL iterators. Use `:DapTerminate` to stop a session.
 
 For `cin` input, move to the program's terminal split and press `i` to type or paste input.
 Use `Ctrl-\\ Ctrl-n` to return to Normal mode. The debug REPL is for debugger commands,
