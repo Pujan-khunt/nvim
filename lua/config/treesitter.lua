@@ -38,6 +38,7 @@ function M.setup()
     "html",
     "javascript",
     "javadoc",
+    "jsdoc",
     "json",
     "latex",
     "lua",
