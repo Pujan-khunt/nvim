@@ -29,7 +29,7 @@ local keys = {
 
       vim.cmd.lcd({ testcase_dir() })
       vim.g["cph#cpp#compile_command"] = {
-        "g++", source, "-o", binary,
+        "g++", "-g", "-O0", source, "-o", binary,
       }
       require("cphelper.definitions").run_cmd.cpp = { binary }
       require("cphelper.process_tests").process({})
