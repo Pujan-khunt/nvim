@@ -78,3 +78,5 @@ map("n", "*", "*<S-N>", { desc = "Prevent moving to the next instance" })
 map("n", "<Esc>", "<cmd>noh<CR>", { desc = "Remove search highlights" })
 
 map("n", "<leader>tc", "<cmd>tabclose<CR>", { desc = "Close current tab" })
+
+map("n", "<leader>fc", "<cmd>fc<CR>", { desc = "Close current floating window" })
