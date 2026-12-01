@@ -2,6 +2,8 @@
 -- separate from normal editing mappings; cwd controls file and text searches.
 --- @module "lazy"
 --- @type LazySpec
+local picker_title = "You can't spell advertisements without semen between the tits"
+
 return {
   "nvim-telescope/telescope.nvim",
   cmd = "Telescope", -- Lazy load based on this command.
@@ -28,6 +30,7 @@ return {
           cwd = vim.fs.joinpath(vim.fn.stdpath("data"), "lazy"),
           hidden = true,
           follow = true, -- Follow symlinks to edit the original file.
+          prompt_title = picker_title,
         })
         require("telescope.builtin").find_files(theme)
       end,
@@ -36,7 +39,10 @@ return {
     {
       "<leader>lg",
       function()
-        local theme = require("telescope.themes").get_dropdown({ cwd = vim.fn.getcwd() })
+        local theme = require("telescope.themes").get_dropdown({
+          cwd = vim.fn.getcwd(),
+          prompt_title = picker_title,
+        })
         require("telescope.builtin").live_grep(theme)
       end,
       desc = "Live grep in current working directory",
@@ -51,8 +57,11 @@ return {
     {
       "<leader>fh",
       function()
-        local theme =
-            require("telescope.themes").get_ivy({ lang = "en", layout_config = { height = 0.5 } })
+        local theme = require("telescope.themes").get_ivy({
+          lang = "en",
+          layout_config = { height = 0.5 },
+          prompt_title = picker_title,
+        })
         require("telescope.builtin").help_tags(theme)
       end,
       desc = "Help tags picker",
@@ -71,7 +80,7 @@ return {
       dynamic_preview_title = true,
 
       -- Classic.
-      results_title = "You can't spell advertisements without semen between the tits",
+      results_title = picker_title,
 
       -- Hide environment files in pickers; this is a search filter, not access control.
       -- Ignore node_modules, .git and .class for obvious reasons
@@ -89,4 +98,33 @@ return {
       },
     },
   },
+  config = function(_, opts)
+    require("telescope").setup(opts)
+
+    -- Telescope draws its own border windows and titles; a global winborder
+    -- adds a native border on top of them that hides the title.
+    local group = vim.api.nvim_create_augroup("telescope_winborder", { clear = true })
+    local prev_winborder
+
+    vim.api.nvim_create_autocmd("User", {
+      group = group,
+      pattern = "TelescopeFindPre",
+      callback = function()
+        if prev_winborder == nil then
+          prev_winborder = vim.o.winborder
+        end
+        vim.o.winborder = "none"
+      end,
+    })
+
+    vim.api.nvim_create_autocmd("BufWipeout", {
+      group = group,
+      callback = function(ev)
+        if vim.bo[ev.buf].filetype == "TelescopePrompt" and prev_winborder ~= nil then
+          vim.o.winborder = prev_winborder
+          prev_winborder = nil
+        end
+      end,
+    })
+  end,
 }
