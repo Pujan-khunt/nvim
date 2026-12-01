@@ -16,7 +16,7 @@ return {
   --- @type ToggleTermConfig
   ---@diagnostic disable-next-line: missing-fields
   opts = {
-    direction = "float",
+    direction = "horizontal",
     autochdir = true,
     winbar = {
       enabled = true,
